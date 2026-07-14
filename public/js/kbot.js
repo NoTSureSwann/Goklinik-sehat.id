@@ -7,6 +7,7 @@ function initKbot() {
     const toggleBtn = document.getElementById('toggle-kbot');
     const chatWindow = document.getElementById('kbot-chat-window');
     const closeBtn = document.getElementById('close-kbot');
+    const clearBtn = document.getElementById('clear-kbot');
     const inputField = document.getElementById('kbot-input');
     const sendBtn = document.getElementById('send-kbot');
     const messagesContainer = document.getElementById('kbot-messages');
@@ -58,6 +59,20 @@ function initKbot() {
 
     toggleBtn.addEventListener('click', toggleChat);
     if (closeBtn) closeBtn.addEventListener('click', toggleChat);
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Anda yakin ingin menghapus seluruh riwayat percakapan dengan AI?')) {
+                localStorage.removeItem('kbot_history');
+                chatHistory = [];
+                messagesContainer.innerHTML = `
+                    <div class="message-bubble message-bot">
+                        Halo! Saya kBot. Ada keluhan apa hari ini?
+                    </div>
+                `;
+            }
+        });
+    }
 
     function scrollToBottom() {
         messagesContainer.scrollTop = messagesContainer.scrollHeight;

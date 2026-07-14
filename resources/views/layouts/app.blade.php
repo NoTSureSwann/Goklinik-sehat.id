@@ -283,6 +283,7 @@
         #google_translate_element { display: none !important; }
     </style>
     @yield('styles')
+    <link rel="stylesheet" href="{{ asset('css/kbot.css') }}">
 </head>
 <body>
 
@@ -566,5 +567,40 @@
             }
         });
     </script>
+    <!-- kBot Global Widget (For Public and Pasien only) -->
+    @if(!Auth::check() || Auth::user()->role === 'pasien')
+    <div class="kbot-container">
+        <!-- Chat Window -->
+        <div id="kbot-chat-window" class="kbot-window">
+            <div class="kbot-header">
+                <span><i class="fa-solid fa-robot me-2"></i> kBot Enterprise</span>
+                <div>
+                    <button id="clear-kbot" title="Hapus Obrolan" style="background: none; border: none; color: white; cursor: pointer; margin-right: 15px;"><i class="fa-solid fa-trash-can"></i></button>
+                    <button id="close-kbot" style="background: none; border: none; color: white; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            
+            <div id="kbot-messages" class="kbot-messages">
+                <!-- Messages load here -->
+                <div class="message-bubble message-bot">
+                    Halo! Saya kBot. Ada keluhan apa hari ini?
+                </div>
+            </div>
+            
+            <div class="kbot-input-area d-flex gap-2">
+                <input type="text" id="kbot-input" class="kbot-input flex-grow-1" placeholder="Tulis keluhan...">
+                <button id="mic-kbot" class="kbot-send-btn bg-secondary flex-shrink-0" title="Bicara"><i class="fa-solid fa-microphone"></i></button>
+                <button id="send-kbot" class="kbot-send-btn flex-shrink-0" title="Kirim"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+        
+        <!-- kBot Icon Button -->
+        <button id="toggle-kbot" class="btn btn-success rounded-circle shadow-lg d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.5rem; transition: transform 0.2s;">
+            <i class="fa-solid fa-headset"></i>
+        </button>
+    </div>
+    
+    <script src="{{ asset('js/kbot.js') }}?v={{ time() }}"></script>
+    @endif
 </body>
 </html>
