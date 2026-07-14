@@ -67,7 +67,7 @@ class RegisterPasienRequest extends FormRequest
             'nik.required' => 'NIK wajib diisi.',
             'nik.digits' => 'NIK harus 16 digit.',
             'nik.numeric' => 'NIK harus berupa angka.',
-            'nik.unique' => 'NIK ini sudah terdaftar.',
+            'nik.unique' => 'NIK ini tidak bisa didaftarkan 2 kali. Harap menghubungi pihak Rumah Sakit / Puskesmas.',
             'no_bpjs.digits' => 'Nomor BPJS harus 13 digit.',
             'no_bpjs.numeric' => 'Nomor BPJS harus berupa angka.',
             'no_bpjs.unique' => 'Nomor BPJS ini sudah terdaftar.',

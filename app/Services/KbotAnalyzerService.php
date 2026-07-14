@@ -871,7 +871,7 @@ EOT
 
         // 2. Simpan ke database (ai_feedbacks) — cari ai_dataset terkait jika ada
         try {
-            $dataset = AiDataset::where('keluhan', $originalInput)
+            $dataset = AiDataset::query()->where('keluhan', '=', $originalInput, 'and')
                 ->orderBy('created_at', 'desc')
                 ->first();
 
