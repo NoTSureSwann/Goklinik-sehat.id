@@ -52,3 +52,10 @@ Route::prefix('laporan')->name('laporan.')->group(function () {
     Route::get('/ai-dataset', [AdminDashboardController::class, 'laporanAiDataset'])->name('ai_dataset');
     Route::get('/ai-dataset/export/{format}', [AdminDashboardController::class, 'exportAiDataset'])->name('ai_dataset.export');
 });
+
+// kBot Management & RAG
+Route::prefix('kbot')->name('kbot.')->group(function () {
+    Route::get('/metrics', [\App\Http\Controllers\Admin\KbotAdminController::class, 'metrics'])->name('metrics');
+    Route::get('/knowledge', [\App\Http\Controllers\Admin\KbotAdminController::class, 'knowledge'])->name('knowledge');
+    Route::post('/knowledge', [\App\Http\Controllers\Admin\KbotAdminController::class, 'uploadPdf'])->name('knowledge.upload');
+});

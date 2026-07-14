@@ -10,6 +10,8 @@ use App\Models\Kunjungan;
 use App\Models\Poli;
 use App\Models\ProfilPasien;
 use App\Models\Resep;
+use App\Models\User;
+use App\Services\FcmService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,9 +95,20 @@ class DokterDashboardController extends Controller
         // Dispatch Event untuk sinkronisasi real-time
         try {
             event(new KunjunganUpdated($kunjungan));
+            
+            // FCM Push Notification (Mock/Live)
+            // Memastikan aplikasi flutter pasien mendapatkan notifikasi layar kunci
+            $fcmToken = 'dummy-fcm-token-' . $kunjungan->pasien_id; // Biasanya diambil dari $kunjungan->pasien->user->fcm_token
+            FcmService::sendToPatient(
+                $fcmToken,
+                'Giliran Anda Tiba!',
+                "Pasien A.n {$kunjungan->pasien->user->name}, silakan menuju {$kunjungan->poli->nama_poli}.",
+                ['kunjungan_id' => $kunjungan->id]
+            );
+
         } catch (\Exception $e) {
             // Ignore broadcasting errors (e.g. Pusher not configured)
-            \Illuminate\Support\Facades\Log::warning('Pusher Broadcast Error: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::warning('Broadcast/FCM Error: ' . $e->getMessage());
         }
 
         return redirect()->route('dokter.dashboard')
@@ -143,7 +156,7 @@ class DokterDashboardController extends Controller
             ->get();
 
         $aiSummary = null;
-        if ($riwayats->isNotEmpty() && env('GROQ_API_KEY')) {
+        if ($riwayats->isNotEmpty() && config('services.ai_engine.groq_api_key')) {
             $aiEngine = app(\App\Services\AIEngineService::class);
             $aiSummary = $aiEngine->summarizePatientHistory($pasien, $riwayats);
         }

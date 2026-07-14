@@ -15,7 +15,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            \App\Core\Ports\AIEnginePort::class,
+            \App\Core\Adapters\GroqAIEngineAdapter::class
+        );
     }
 
     /**

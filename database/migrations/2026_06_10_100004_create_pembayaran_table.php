@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('biaya_konsultasi', 12, 2)->default(0.00);
             $table->decimal('biaya_obat', 12, 2)->default(0.00);
             $table->decimal('total_bayar', 12, 2)->storedAs('biaya_konsultasi + biaya_obat');
-            $table->enum('metode_pembayaran', ['transfer_bank', 'e_wallet', 'kasir']);
+            $table->enum('metode_pembayaran', ['cash', 'qris', 'va']);
             $table->string('provider_pembayaran')->nullable(); // e.g. 'BCA', 'Mandiri', 'GOPAY', 'OVO'
             $table->enum('status_pembayaran', ['pending', 'paid', 'expired', 'failed'])->default('pending');
             $table->timestamp('waktu_pembayaran')->nullable();

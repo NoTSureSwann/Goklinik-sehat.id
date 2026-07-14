@@ -125,11 +125,20 @@
     </div>
 
     <div class="footer">
-        <strong>Tanda Tangan Digital / Digital Fingerprint (SHA-256)</strong><br>
-        <div class="hash-box">
-            Hash: {{ $digitalHash }}
-        </div>
-        <p>Dokumen ini ditandatangani secara elektronik. Hash ini digunakan untuk memverifikasi keaslian dokumen di dalam *Database Audit Logs* rumah sakit. Jika dokumen diretas atau diubah meskipun hanya satu spasi, maka *Digital Hash* ini akan terbukti tidak valid (Anti-Tampering).</p>
+        <table style="border: none; margin-bottom: 0;">
+            <tr style="border: none;">
+                <td style="border: none; width: 80%; padding: 0;">
+                    <strong>Tanda Tangan Digital / Digital Fingerprint (SHA-256)</strong><br>
+                    <div class="hash-box">
+                        Hash: {{ $digitalHash }}
+                    </div>
+                    <p>Dokumen ini ditandatangani secara elektronik. Hash dan QR Code ini digunakan untuk memverifikasi keaslian dokumen di dalam *Database Audit Logs* rumah sakit. Jika dokumen diretas atau diubah meskipun hanya satu spasi, maka *Digital Hash* ini akan terbukti tidak valid (Anti-Tampering).</p>
+                </td>
+                <td style="border: none; width: 20%; text-align: center; padding: 0;">
+                    <img src="{{ $qrCodeUrl }}" alt="QR Code Verifikasi" style="width: 100px; height: 100px;">
+                </td>
+            </tr>
+        </table>
     </div>
 
 </body>

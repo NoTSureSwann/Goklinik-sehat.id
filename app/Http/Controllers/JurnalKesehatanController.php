@@ -100,6 +100,9 @@ class JurnalKesehatanController extends Controller
         $rawStringToHash = $patientData['nama'] . $patientData['tanggal_cetak'] . $patientData['diagnosis_ai_summary'];
         $digitalHash = hash('sha256', $rawStringToHash);
 
+        // 4. Generate QR Code URL via QuickChart API for easy scanning
+        $qrCodeUrl = "https://quickchart.io/qr?text=" . urlencode($digitalHash) . "&size=150";
+
         // Catat di Audit Logs
         DB::table('audit_logs')->insert([
             'user_id' => $user->id,
@@ -121,6 +124,7 @@ class JurnalKesehatanController extends Controller
             'pieChartUrl' => $pieChartUrl,
             'lineChartUrl' => $lineChartUrl,
             'digitalHash' => $digitalHash,
+            'qrCodeUrl' => $qrCodeUrl,
         ];
 
         $pdf = Pdf::loadView('pdf.jurnal_kesehatan', $pdfData);

@@ -224,7 +224,7 @@
             </div>
 
             <!-- DYNAMIC REGISTER LINK -->
-            <div class="text-center">
+            <div class="text-center" x-show="activeRole === 'pasien'">
                 <span class="text-muted small">{{ __('messages.belum_punya_akun') }} <a :href="`/register/${activeRole}`" class="text-primary fw-medium text-decoration-none">{{ __('messages.daftar_sebagai') }}</a></span>
             </div>
         </form>

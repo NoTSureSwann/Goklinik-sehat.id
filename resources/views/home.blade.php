@@ -188,9 +188,10 @@
             </div>
         </div>
         
-        <div class="kbot-input-area">
-            <input type="text" id="kbot-input" class="kbot-input" placeholder="Tulis gejala atau keluhan...">
-            <button id="send-kbot" class="kbot-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+        <div class="kbot-input-area d-flex gap-2">
+            <input type="text" id="kbot-input" class="kbot-input flex-grow-1" placeholder="Tulis keluhan...">
+            <button id="mic-kbot" class="kbot-send-btn bg-secondary flex-shrink-0" title="Bicara"><i class="fa-solid fa-microphone"></i></button>
+            <button id="send-kbot" class="kbot-send-btn flex-shrink-0" title="Kirim"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
     </div>
     

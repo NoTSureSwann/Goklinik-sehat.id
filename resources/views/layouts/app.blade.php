@@ -2,9 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    
     <!-- PWA Settings -->
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#10b981">
@@ -42,6 +41,52 @@
             --font-sans: 'Inter', sans-serif;
         }
 
+        /* Dark Mode Overrides */
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            --bg-light: #0f172a;
+            --secondary: #f8fafc;
+            --primary-light: #064e3b;
+        }
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode h5, body.dark-mode h6, body.dark-mode .display-font, body.dark-mode .navbar-brand-text, body.dark-mode .nav-link, body.dark-mode .text-dark {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .card-premium {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+        body.dark-mode .navbar-premium {
+            background: rgba(15, 23, 42, 0.85);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.8);
+        }
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+        }
+        body.dark-mode .dropdown-menu {
+            background-color: #1e293b;
+            border: 1px solid rgba(51, 65, 85, 0.8) !important;
+        }
+        body.dark-mode .dropdown-item {
+            color: #e2e8f0;
+        }
+        body.dark-mode .dropdown-item:hover {
+            background-color: rgba(51, 65, 85, 0.5);
+            color: white;
+        }
+        body.dark-mode .hero-section {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+        }
+        body.dark-mode .hero-circle {
+            background: rgba(16, 185, 129, 0.05);
+        }
+        body.dark-mode .role-card {
+            background: #1e293b;
+            border-color: rgba(51, 65, 85, 0.8);
+        }
+
+
         body {
             font-family: var(--font-sans);
             background-color: var(--bg-light);
@@ -49,6 +94,7 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            font-size: clamp(0.875rem, 1vw + 0.5rem, 1rem); /* Fluid base typography */
         }
 
         h1, h2, h3, h4, h5, h6, .display-font {
@@ -56,6 +102,10 @@
             font-weight: 600;
             color: var(--secondary);
         }
+
+        h1 { font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem); }
+        h2 { font-size: clamp(1.5rem, 2.5vw + 0.8rem, 2rem); }
+        h3 { font-size: clamp(1.25rem, 2vw + 0.7rem, 1.75rem); }
 
         /* Premium Buttons */
         .btn-primary {
@@ -258,6 +308,13 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-dark fw-medium" href="https://qr-code-beta-indol.vercel.app/" target="_blank"><i class="fa-solid fa-qrcode text-primary me-1"></i> QR Scanner</a>
+                    </li>
+                    
+                    <!-- Dark Mode Toggle -->
+                    <li class="nav-item">
+                        <button id="theme-toggle" class="btn btn-sm btn-outline-secondary rounded-circle border-0 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; margin-top: 2px;" aria-label="Toggle Dark Mode">
+                            <i class="fa-solid fa-moon text-dark" id="theme-icon" style="font-size: 1.1rem;"></i>
+                        </button>
                     </li>
                     
                     <!-- Auto-Translate Language Switcher -->
@@ -474,5 +531,40 @@
         }
     </script>
     <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    
+    <!-- Dark Mode Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const body = document.body;
+
+            // Apply immediately on load
+            const currentTheme = localStorage.getItem('theme');
+            if (currentTheme === 'dark') {
+                body.classList.add('dark-mode');
+                if(themeIcon) {
+                    themeIcon.classList.replace('fa-moon', 'fa-sun');
+                    themeIcon.classList.replace('text-dark', 'text-warning');
+                }
+            }
+
+            if(themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    body.classList.toggle('dark-mode');
+                    if (body.classList.contains('dark-mode')) {
+                        localStorage.setItem('theme', 'dark');
+                        themeIcon.classList.replace('fa-moon', 'fa-sun');
+                        themeIcon.classList.replace('text-dark', 'text-warning');
+                    } else {
+                        localStorage.setItem('theme', 'light');
+                        themeIcon.classList.replace('fa-sun', 'fa-moon');
+                        themeIcon.classList.replace('text-warning', 'text-dark');
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

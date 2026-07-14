@@ -38,6 +38,7 @@ class PasienDashboardController extends Controller
         $antrianAktif = Kunjungan::query()->where('pasien_id', $pasien->id)
             ->whereDate('tanggal_kunjungan', Carbon::today())
             ->whereIn('status', ['menunggu', 'dipanggil', 'diperiksa', 'resep'])
+            ->with(['poli', 'dokter.user'])
             ->first();
 
         // Riwayat 5 kunjungan terakhir
@@ -317,89 +318,53 @@ class PasienDashboardController extends Controller
     /**
      * Analisis Keluhan Penyakit (menggunakan Groq API - LLaMA)
      */
-    public function analyzeSymptoms(Request $request)
+    public function analyzeSymptoms(Request $request, \App\Core\UseCases\AnalyzeSymptomUseCase $useCase)
     {
         $request->validate([
             'keluhan' => 'required|string'
         ]);
 
-        $keluhan = $request->keluhan;
-        
-        $apiKey = env('GROQ_API_KEY');
-        $model = env('GROQ_MODEL', 'llama-3.3-70b-versatile');
-
-        if (!$apiKey) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'API Key Groq belum dikonfigurasi.'
-            ], 500);
-        }
-
-$systemPrompt = "Anda adalah AI Asisten Dokter di Puskesmas. Tugas Anda menganalisis keluhan pasien dan memberikan saran terstruktur dalam format JSON.
-Format JSON yang diharapkan:
-{
-  \"kemungkinan_penyakit\": [\"Nama Penyakit 1\", \"Nama Penyakit 2\"],
-  \"kode_poli\": \"PL-UMM\",
-  \"tingkat_urgensi\": \"Rendah\" | \"Sedang\" | \"Tinggi\",
-  \"saran_tindakan\": \"Saran medis awal untuk pasien di rumah\",
-  \"confidence_score\": 85
-}
-Daftar kode_poli yang tersedia: 
-PL-UMM (Poli Umum), PL-GGI (Poli Gigi), PL-DLM (Poli Penyakit Dalam), PL-ANK (Poli Anak), PL-OBG (Poli Kandungan), PL-BDH (Poli Bedah), PL-SRF (Poli Saraf).
-Pilih SATU kode_poli yang paling tepat. Jangan memberikan penjelasan tambahan, HANYA kembalikan JSON valid. confidence_score adalah persentase keyakinan Anda (0-100).";
-
-        try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $apiKey,
-                'Content-Type' => 'application/json',
-            ])->timeout(15)->post('https://api.groq.com/openai/v1/chat/completions', [
-                'model' => $model,
-                'messages' => [
-                    ['role' => 'system', 'content' => $systemPrompt],
-                    ['role' => 'user', 'content' => "Keluhan: " . $keluhan]
-                ],
-                'temperature' => 0.2,
-                'response_format' => ['type' => 'json_object']
-            ]);
-
-            if ($response->successful()) {
-                $content = $response->json('choices.0.message.content');
-                $result = json_decode($content, true);
-
-                if (json_last_error() === JSON_ERROR_NONE && isset($result['kode_poli'])) {
-                    $poli = Poli::query()->where('kode_poli', '=', $result['kode_poli'], 'and')->first();
-                    
-                    return response()->json([
-                        'status' => 'success',
-                        'data' => [
-                            'kemungkinan_penyakit' => $result['kemungkinan_penyakit'] ?? ['Gejala Non-Spesifik'],
-                            'rekomendasi_poli_id' => $poli ? $poli->id : null,
-                            'rekomendasi_poli_nama' => $poli ? $poli->nama_poli : 'Poli Umum',
-                            'tingkat_urgensi' => $result['tingkat_urgensi'] ?? 'Rendah',
-                            'saran_tindakan' => $result['saran_tindakan'] ?? 'Segera periksakan ke dokter.',
-                            'confidence_score' => $result['confidence_score'] ?? 50
-                        ]
-                    ], 200, [], JSON_UNESCAPED_UNICODE);
-                }
-            } else {
-                Log::error('Groq API Error: ' . $response->body());
+        // Get patient context if logged in
+        $patientContext = [];
+        $user = Auth::user();
+        if ($user && $user->profilPasien) {
+            $pasien = $user->profilPasien;
+            
+            // Calculate BMI Status
+            $heightCm = $pasien->tinggi_badan;
+            $weightKg = $pasien->berat_badan;
+            $bmiStatus = '-';
+            if ($heightCm && $weightKg) {
+                $heightM = (float) $heightCm / 100;
+                $bmi = round((float) $weightKg / ($heightM * $heightM), 1);
+                if ($bmi < 18.5) $bmiStatus = "{$bmi} (Kekurangan Berat Badan)";
+                elseif ($bmi >= 18.5 && $bmi < 24.9) $bmiStatus = "{$bmi} (Normal)";
+                elseif ($bmi >= 25 && $bmi < 29.9) $bmiStatus = "{$bmi} (Kelebihan Berat Badan)";
+                else $bmiStatus = "{$bmi} (Obesitas)";
             }
-        } catch (\Exception $e) {
-            Log::error('Groq Exception: ' . $e->getMessage());
+
+            // Calculate Umur
+            $ageStr = 'Tidak Tercatat';
+            if ($pasien->tanggal_lahir) {
+                $dob = Carbon::parse($pasien->tanggal_lahir);
+                $ageYears = $dob->diffInYears(now());
+                $ageMonths = $dob->diffInMonths(now()) % 12;
+                $ageStr = "{$ageYears} Tahun, {$ageMonths} Bulan";
+            }
+
+            $patientContext = [
+                'umur' => $ageStr,
+                'jenis_kelamin' => $pasien->jenis_kelamin,
+                'tinggi' => $heightCm,
+                'berat' => $weightKg,
+                'imt' => $bmiStatus,
+                'alergi' => $pasien->riwayat_alergi,
+            ];
         }
 
-        // Fallback jika API gagal
-        $poliFallback = Poli::query()->where('kode_poli', '=', 'PL-UMM', 'and')->first();
-        return response()->json([
-            'status' => 'success',
-            'data' => [
-                'kemungkinan_penyakit' => ['Gejala Spesifik Belum Dapat Dianalisis'],
-                'rekomendasi_poli_id' => $poliFallback ? $poliFallback->id : null,
-                'rekomendasi_poli_nama' => 'Poli Umum',
-                'tingkat_urgensi' => 'Sedang',
-                'saran_tindakan' => 'Sistem AI sedang sibuk. Silakan lanjutkan pendaftaran ke Poli Umum untuk pemeriksaan langsung.'
-            ]
-        ], 200, [], JSON_UNESCAPED_UNICODE);
+        $result = $useCase->execute($request->keluhan, $patientContext);
+        
+        return response()->json($result, 200, [], JSON_UNESCAPED_UNICODE);
     }
 
     /**

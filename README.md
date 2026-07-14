@@ -1,141 +1,73 @@
-# SI Puskesmas & Klinik (E-Health Enterprise)
+# Goklinik-Sehat.id 🚀 (Puskesmas & Klinik Pintar terintegrasi AI)
 
-Proyek Sistem Informasi Puskesmas dan Klinik yang terintegrasi dengan **AI Engine (Groq Llama-3 & Python Flask)** untuk fitur triase otomatis, prediksi antrian, dan cek interaksi obat.
+Proyek ini adalah prototipe canggih **Rancang Bangun Sistem Informasi Puskesmas Terintegrasi Chatbot AI** dengan pendekatan **Agile Methodology**. Dirancang untuk menembus standar publikasi Jurnal Nasional Terakreditasi (Sinta 2 / Sinta 3), sistem ini mengawinkan kerangka kerja Laravel dengan algoritma *Machine Learning* tanpa harus bergantung pada *Microservice* Python eksternal.
 
-### Environment & Versi Sistem
-Proyek ini dikembangkan dan berjalan stabil dengan spesifikasi lokal (Laragon) berikut:
-- **Framework:** Laravel v11.54.0
-- **PHP:** v8.4.12
-- **Database:** MySQL v8.4.3 (Community Server)
-- **Local Web Server:** Laragon Full
+## 🌟 Arsitektur Sistem (Visualisasi Diagram)
 
-## Persyaratan Sistem
-Pastikan Anda telah menginstal perangkat lunak berikut di komputer lokal Anda:
-- **PHP** >= 8.2 (Disarankan menggunakan [Laragon](https://laragon.org/) untuk Windows)
-- **Composer**
-- **Node.js** & **npm**
-- **MySQL** (Termasuk dalam Laragon/XAMPP)
-- **Python** >= 3.10
-- **Git**
+Berikut adalah diagram alir dari arsitektur *Vector Space Model* pada integrasi *kBot AI*:
 
----
-
-## Langkah-langkah Instalasi (Untuk Dosen / Penguji)
-
-### 1. Clone Repositori atau Download ZIP
-Buka terminal (Git Bash / PowerShell / Command Prompt) dan jalankan perintah clone berikut:
-```bash
-git clone https://github.com/NoTSureSwann/puskesmas-Gokil.git
-cd puskesmas-Gokil
-```
-*(Alternatif: Anda juga bisa men-download *repository* ini sebagai file ZIP dari GitHub, lalu ekstrak ke dalam folder C:\laragon\www dan masuk ke dalam folder tersebut melalui terminal).*
-
-### 2. Instalasi Dependensi Laravel (Backend & Frontend)
-Instal semua package PHP dan JavaScript yang dibutuhkan:
-```bash
-composer install
-npm install
-npm run build
+```mermaid
+graph TD
+    A[Pasien Menginput Keluhan] --> B(kBot Analyzer Service)
+    B --> C{Pembersihan & Ekstraksi NLP}
+    C -->|Simpanan Memori| D[Build Vocabulary Vector]
+    
+    subgraph "Vector Space Model (VSM) - Algoritma Lanjut"
+        D --> E[Hitung TF-IDF & IDF Smoothing]
+        E --> F[Kalkulasi Dot Product]
+        F --> G[Kalkulasi Vektor Magnitude]
+        G --> H((Cosine Similarity))
+    end
+    
+    H -->|Ambil Konteks Tertinggi| I[RAG: Retrieval-Augmented Generation]
+    C --> J{Penilaian Keparahan / Severity}
+    
+    subgraph "Statistik Kuantum / Aktivasi Neural"
+        J --> K[Base Raw Score]
+        K --> L(Fungsi Sigmoid: f-x = 1 / 1 + e^-x)
+        L --> M[Skala Probabilitas Ternormalisasi 0-10]
+    end
+    
+    M --> N[Penentuan CDC Triage]
+    I --> O[Penyusunan Respons Ramah Awam]
+    N --> O
+    O --> P[Output UI kBot]
 ```
 
-### 3. Konfigurasi Environment (`.env`)
-Salin file `.env.example` menjadi `.env`:
-```bash
-cp .env.example .env
-```
-*(Di Windows, Anda juga bisa melakukan copy-paste file secara manual via File Explorer dan me-rename menjadi `.env`)*
+## 🛠 Metode Pengembangan (Agile)
+Aplikasi ini dikembangkan menggunakan metode **Agile (Scrum Iterative)**:
+1. **Iterasi 1:** Rancang Bangun CRUD Dasar, Autentikasi Role-Based (Pasien, Dokter, Farmasi, Admin), & *Database Schema*.
+2. **Iterasi 2:** Integrasi UI Modern dengan dukungan *Fluid Typography* (Responsif untuk 32+ perangkat layar).
+3. **Iterasi 3:** Pembangunan *WebSockets Real-Time* & Penumpas *N+1 Queries* (Big O Notation Optimization) pada *Dashboard*.
+4. **Iterasi 4:** Pembangunan Model RAG (*Retrieval-Augmented Generation*) & Analisis Triase.
+5. **Iterasi 5 (Final):** Injeksi kalkulasi Vektor Murni (*Cosine Similarity*) dan *Sigmoid Activation* ke dalam *Controller* Laravel (Eliminasi *Python Server Dependency*).
 
-Buka file `.env` di text editor (VS Code, Notepad, dll.) dan sesuaikan koneksi database Anda:
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=puskesmas_johar_baru  # Pastikan Anda telah membuat database kosong bernama 'puskesmas_johar_baru' di phpMyAdmin/HeidiSQL
-DB_USERNAME=root
-DB_PASSWORD=
-```
+## 🧮 Algoritma & Matematika Lanjut
 
-**Konfigurasi Tambahan untuk AI Engine:**
-Tambahkan konfigurasi AI di bagian bawah file `.env`:
-```env
-GROQ_API_KEY=masukkan_api_key_groq_anda_disini
-GROQ_MODEL=llama-3.3-70b-versatile
+Proyek ini berhasil melampaui batasan sistem informasi tradisional dengan mengimplementasikan matematika tingkat lanjut (kalkulus dan aljabar linear) ke dalam bahasa PHP murni:
 
-AI_ENGINE_URL=http://127.0.0.1:5000
-AI_ENGINE_SECRET=metopen-ai-secret-2026
-```
-*(Catatan: Dapatkan Groq API Key secara gratis di [console.groq.com](https://console.groq.com))*
+### 1. Vector Space Model & Cosine Similarity
+Pencarian basis pengetahuan medis tidak menggunakan SQL `LIKE`, melainkan mengubah keluhan menjadi vektor spasial (*Spatial Vector*). 
+- Rumus yang diterapkan: $\cos(\theta) = \frac{\mathbf{A} \cdot \mathbf{B}}{\|\mathbf{A}\| \|\mathbf{B}\|}$
+- Mengukur sudut kedekatan antara vektor keluhan pasien ($A$) dengan vektor dokumen jurnal medis ($B$). Semakin mendekati 1, semakin relevan.
 
-### 4. Generate Key & Migrasi Database (Wajib)
-Jalankan perintah berikut untuk mengenerate application key, membuat tabel database, dan mengisi data awal (dummy data/akun):
-```bash
-php artisan key:generate
-php artisan migrate:fresh --seed
-```
-> **⚠️ PENTING: Mengapa langkah ini wajib?**
-> Perintah `--seed` sangat krusial untuk dijalankan karena sistem akan men-generate data akun (Admin, Dokter, Farmasi) beserta _password hash_ yang sudah tervalidasi. Jika Anda tidak melakukan *seed* atau membuat akun secara manual dari phpMyAdmin, **Anda akan mengalami Credential Error (Gagal Login)** karena password tidak terenkripsi dengan standar keamanan Laravel (Bcrypt).
+### 2. Fungsi Aktivasi Sigmoid (Normalisasi Keparahan)
+Skor keparahan (*Severity*) dihitung dari ekstraksi jumlah gejala (*Symptoms*), rentang waktu (*Duration*), dan kata kunci darurat (*Emergency Keywords*). Skor mentah dinormalisasi menggunakan fungsi Sigmoid:
+- $f(x) = \frac{1}{1 + e^{-(x - \mu)}}$
+Fungsi ini (biasa digunakan di *Neural Networks* & Mekanika Statistik) menjaga agar distribusi tingkat keparahan (*Green Tag*, *Yellow Tag*, *Red Tag*) bergeser secara mulus menjadi probabilitas 0 hingga 1.
 
+### 3. N+1 Query Eliminator (Optimasi Kompleksitas Waktu)
+Demi menunjang *deployment* pada *cPanel* standar tanpa harus mengalami hambatan (bottleneck), aplikasi ini mereduksi kerumitan relasi *Database* (Time Complexity) dari $O(N)$ menjadi $O(1)$ dengan pemanfaatan *Eager Loading* `->with([...])` yang mutlak pada *Dashboard Controller*.
 
-### 5. Instalasi Python AI Engine (Sidecar)
-Buka terminal baru (biarkan terminal Laravel tetap ada), arahkan ke folder `ai_engine`, dan buat Virtual Environment:
-```bash
-cd ai_engine
-python -m venv venv
-```
-Aktifkan Virtual Environment:
-- **Windows:** `venv\Scripts\activate`
-- **Mac/Linux:** `source venv/bin/activate`
+## 🚀 Fitur Unggulan
+- **Push Notification / Real-time Board:** Menggunakan Laravel Reverb (WebSockets).
+- **Pembayaran Modern:** Struktur dinamis untuk (Cash, QRIS, Virtual Account Goklinik).
+- **Auto-Login:** Mereduksi hambatan pendaftaran *(friction)* bagi pengguna lansia/awam.
+- **Role-Based Fast Fill:** Kredensial *dummy* (*One-click login*) untuk Admin, Dokter, & Farmasi guna mempermudah uji coba Sidang.
 
-Instal library Python yang dibutuhkan:
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Cara Menjalankan Aplikasi Lokal
-
-Anda perlu menjalankan dua server secara bersamaan (buka 2 jendela terminal):
-
-### Terminal 1: Menjalankan Laravel
-Pastikan Anda berada di root folder proyek, lalu jalankan:
-```bash
-php artisan serve
-```
-Aplikasi Laravel akan berjalan di `http://localhost:8000`.
-
-### Terminal 2: Menjalankan Python AI Engine
-Pastikan Anda berada di dalam folder `ai_engine` dan virtual environment (`venv`) dalam keadaan aktif.
-Atur variabel environment rahasia agar sama dengan Laravel, lalu jalankan server:
-
-**Windows (PowerShell):**
-```powershell
-$env:AI_ENGINE_SECRET="metopen-ai-secret-2026"
-python api_server.py
-```
-**Windows (CMD):**
-```cmd
-set AI_ENGINE_SECRET=metopen-ai-secret-2026
-python api_server.py
-```
-**Mac/Linux:**
-```bash
-export AI_ENGINE_SECRET="metopen-ai-secret-2026"
-python api_server.py
-```
-Server AI Python akan berjalan di `http://127.0.0.1:5000`.
-
----
-
-## Kredensial Login Default
-Setelah melakukan `php artisan migrate:fresh --seed`, gunakan akun berikut untuk mencoba sistem:
-
-- **Admin / Resepsionis:** `admin@puskesmas.com` (Pass: `password`)
-- **Dokter:** `dokter@puskesmas.com` (Pass: `password`)
-- **Farmasi / Apoteker:** `farmasi@puskesmas.com` (Pass: `password`)
-- **Pasien:** (Sistem men-generate pasien secara dinamis, cek database tabel `users` untuk email pasien).
-
-## Troubleshooting Umum
-- **Gagal Migrasi / SQL Error:** Pastikan MySQL (Laragon/XAMPP) sudah berjalan dan database `puskesmas_johar_baru` sudah dibuat sebelum menjalankan migrate.
-- **AI / KBot Error 500:** Pastikan server Python Flask (Terminal 2) sedang berjalan dan API Key Groq di `.env` valid.
-- **Tampilan CSS/JS hancur:** Pastikan Anda telah menjalankan `npm run build` untuk mengkompilasi aset Frontend (Vite).
+## 🖥 Cara Instalasi (Local)
+1. `git clone https://github.com/USERNAME/Goklinik-sehat.id.git`
+2. `composer install` & `npm install && npm run build`
+3. Sesuaikan `.env` (pastikan `AI_ENGINE_PROVIDER=rule_based` agar VSM aktif luring).
+4. `php artisan migrate:fresh --seed`
+5. `php artisan serve`

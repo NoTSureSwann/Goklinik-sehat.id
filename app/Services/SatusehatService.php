@@ -13,9 +13,9 @@ class SatusehatService
 
     public function __construct()
     {
-        $this->baseUrl = env('SATUSEHAT_BASE_URL', 'https://api-satusehat.kemkes.go.id/oauth2/v1');
-        $this->clientId = env('SATUSEHAT_CLIENT_ID');
-        $this->clientSecret = env('SATUSEHAT_CLIENT_SECRET');
+        $this->baseUrl = (string) config('services.satusehat.base_url', 'https://api-satusehat.kemkes.go.id/oauth2/v1');
+        $this->clientId = config('services.satusehat.client_id');
+        $this->clientSecret = config('services.satusehat.client_secret');
     }
 
     /**

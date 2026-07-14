@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             ObatSeeder::class,
             AdminSeeder::class,
             UserRoleSeeder::class,
+            KnowledgeBaseSeeder::class,
         ]);
     }
 }

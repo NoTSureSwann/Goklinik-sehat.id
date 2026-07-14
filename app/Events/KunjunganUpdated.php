@@ -30,7 +30,7 @@ class KunjunganUpdated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel('kunjungan-channel'),
+            new Channel('puskesmas.antrean'),
         ];
     }
 

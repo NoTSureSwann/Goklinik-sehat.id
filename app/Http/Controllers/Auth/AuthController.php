@@ -83,9 +83,11 @@ class AuthController extends Controller
             ]);
         }
 
-        // 3. Redirect ke halaman login sesuai role
-        return redirect()->route('login', ['role' => $role])
-            ->with('status', 'Registrasi berhasil! Akun Anda telah aktif, silakan masuk.');
+        // 3. Auto Login dan Redirect ke Dashboard
+        Auth::login($user);
+
+        return redirect()->route('pasien.dashboard')
+            ->with('status', 'Registrasi berhasil! Akun Anda telah aktif.');
     }
 
     /**

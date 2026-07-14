@@ -91,4 +91,12 @@ class Kunjungan extends Model
     {
         return $this->hasOne(DraftResep::class, 'kunjungan_id');
     }
+
+    /**
+     * Relasi ke rekam medis.
+     */
+    public function rekamMedis(): HasOne
+    {
+        return $this->hasOne(RekamMedis::class, 'kunjungan_id');
+    }
 }

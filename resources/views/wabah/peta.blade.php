@@ -163,6 +163,10 @@
 @section('scripts')
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<!-- Leaflet Heatmap Plugin -->
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<!-- Pusher JS CDN for Real-Time synchronization -->
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         // 1. Inisialisasi Peta (Fokus di Tengah Indonesia)
@@ -222,6 +226,9 @@
                             let aiHtml = '';
                             markersLayer.clearLayers(); // Clear old markers for real-time update
                             
+                            // Array untuk menampung data Heatmap
+                            let heatmapData = [];
+                            
                             res.data.outbreaks.forEach((wabah, index) => {
                                 // Tentukan style marker & radius berdasarkan bahaya
                                 let mIcon = blueIcon;
@@ -238,11 +245,17 @@
                                 // Add Marker
                                 const marker = L.marker([wabah.latitude, wabah.longitude], {icon: mIcon}).addTo(markersLayer);
                                 
-                                // Add Circle (Radius in meters, so km * 1000)
+                                // Kumpulkan poin heatmap (latitude, longitude, intensitas)
+                                // Semakin tinggi kasus_aktif, semakin panas titiknya
+                                let intensity = wabah.kasus_aktif * 2; 
+                                heatmapData.push([wabah.latitude, wabah.longitude, intensity]);
+
+                                // Add Circle (Radius in meters, so km * 1000) as boundary
                                 L.circle([wabah.latitude, wabah.longitude], {
                                     color: circleColor,
                                     fillColor: circleColor,
-                                    fillOpacity: 0.2,
+                                    fillOpacity: 0.1,
+                                    weight: 1,
                                     radius: wabah.radius_km * 1000
                                 }).addTo(markersLayer);
 
@@ -274,6 +287,17 @@
                                 `;
                             });
 
+                            // Render layer Heatmap
+                            if (window.currentHeatLayer) {
+                                map.removeLayer(window.currentHeatLayer);
+                            }
+                            window.currentHeatLayer = L.heatLayer(heatmapData, {
+                                radius: 45,
+                                blur: 30,
+                                maxZoom: 10,
+                                gradient: {0.4: 'blue', 0.65: 'lime', 1: 'red'}
+                            }).addTo(map);
+
                             // Sembunyikan loading dan tampilkan laporan AI
                             setTimeout(() => {
                                 document.getElementById('ai-loading').style.display = 'none';
@@ -296,7 +320,30 @@
         // Panggil fungsi pertama kali
         fetchWabahData();
 
-        // Setup AJAX Polling setiap 10 detik untuk realtime synchronization
+        // 3. Pusher Real-Time WebSocket Integration
+        const pusherKey = "{{ config('broadcasting.connections.pusher.key') }}";
+        const pusherCluster = "{{ config('broadcasting.connections.pusher.options.cluster') }}";
+        
+        if (pusherKey) {
+            try {
+                const pusher = new Pusher(pusherKey, {
+                    cluster: pusherCluster,
+                    forceTLS: true
+                });
+
+                const channel = pusher.subscribe('public-wabah-channel');
+                channel.bind('wabah.updated', function(data) {
+                    console.log('Real-Time Wabah Update Received:', data);
+                    // Refresh data spasial secara instan ketika ada data baru
+                    fetchWabahData();
+                });
+                console.log('Successfully connected to Pusher for real-time geospatial updates.');
+            } catch (err) {
+                console.warn('Failed to initialize Pusher. Falling back to AJAX polling.', err);
+            }
+        }
+
+        // Setup AJAX Polling setiap 10 detik sebagai cadangan (fallback)
         setInterval(fetchWabahData, 10000);
     });
 </script>

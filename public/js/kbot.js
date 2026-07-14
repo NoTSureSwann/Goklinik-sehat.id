@@ -18,7 +18,31 @@ function initKbot() {
     const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
 
     let isWindowOpen = false;
-    let chatHistory = [];
+    let chatHistory = JSON.parse(localStorage.getItem('kbot_history')) || [];
+
+    // Load history to UI on init
+    function loadHistoryUI() {
+        if (chatHistory.length > 0) {
+            // Remove the default welcome message since we have history
+            messagesContainer.innerHTML = '';
+            
+            chatHistory.forEach(msg => {
+                const isUser = msg.role === 'user';
+                // Render message bubble
+                const div = document.createElement('div');
+                div.className = `message-bubble ${isUser ? 'message-user' : 'message-bot'}`;
+                
+                let htmlText = msg.content
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n/g, '<br>');
+                    
+                div.innerHTML = htmlText;
+                messagesContainer.appendChild(div);
+            });
+            scrollToBottom();
+        }
+    }
+    loadHistoryUI();
 
     // Chat UI logic
     function toggleChat() {
@@ -40,9 +64,14 @@ function initKbot() {
     }
 
     function addMessage(text, isUser = false) {
+        // Simple Markdown Parser (Bold & Newlines)
+        let htmlText = text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+
         const div = document.createElement('div');
         div.className = `message-bubble ${isUser ? 'message-user' : 'message-bot'}`;
-        div.innerHTML = text;
+        div.innerHTML = htmlText;
         messagesContainer.appendChild(div);
         scrollToBottom();
         return div;
@@ -160,6 +189,13 @@ function initKbot() {
                             keluhan: bookBtn.dataset.keluhan
                         })
                     });
+                    if (res.status === 401 || res.redirected) {
+                        bookBtn.classList.remove('btn-primary');
+                        bookBtn.classList.add('btn-warning');
+                        bookBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Silakan Login Dahulu';
+                        setTimeout(() => { window.location.href = '/login'; }, 1500);
+                        return;
+                    }
                     const resData = await res.json();
                     
                     if (resData.status === 'success') {
@@ -216,6 +252,9 @@ function initKbot() {
     }
 
     async function fetchResponse(message) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+
         try {
             if (sendBtn) sendBtn.disabled = true;
             if (inputField) inputField.disabled = true;
@@ -228,16 +267,32 @@ function initKbot() {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': csrfToken
                 },
-                body: JSON.stringify({ message: message, history: chatHistory })
+                body: JSON.stringify({ message: message, history: chatHistory }),
+                signal: controller.signal
             });
 
-            const data = await response.json();
+            clearTimeout(timeoutId);
+
+            if (!response.ok) {
+                throw new Error("HTTP error " + response.status);
+            }
+            
+            let data;
+            try {
+                data = await response.json();
+            } catch (jsonErr) {
+                throw new Error("Invalid JSON response dari server");
+            }
+
             removeTypingIndicator();
             
             if (data.status === 'success') {
                 chatHistory.push({ role: 'user', content: message });
                 chatHistory.push({ role: 'assistant', content: data.parameter_1 });
                 if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
+                
+                // Save to localStorage
+                localStorage.setItem('kbot_history', JSON.stringify(chatHistory));
 
                 addMessage(data.parameter_1, false);
                 addDiagnosticCard(data.parameter_2, data.message_id, message);
@@ -247,7 +302,11 @@ function initKbot() {
         } catch (error) {
             removeTypingIndicator();
             console.error(error);
-            addMessage("Koneksi kBot terputus. Mohon coba lagi.");
+            if (error.name === 'AbortError') {
+                addMessage("Waktu tunggu habis (Timeout). Server AI sedang sibuk, coba lagi nanti.");
+            } else {
+                addMessage("Koneksi kBot terputus. Mohon coba lagi.");
+            }
         } finally {
             if (sendBtn) sendBtn.disabled = false;
             if (inputField) {
@@ -271,6 +330,55 @@ function initKbot() {
             sendBtn.click();
         }
     });
+
+    // Web Speech API Integration (STT)
+    const micBtn = document.getElementById('mic-kbot');
+    if (micBtn && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        
+        recognition.lang = 'id-ID';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        
+        let isRecording = false;
+
+        micBtn.addEventListener('click', () => {
+            if (isRecording) {
+                recognition.stop();
+                return;
+            }
+            
+            recognition.start();
+        });
+
+        recognition.onstart = () => {
+            isRecording = true;
+            micBtn.classList.remove('bg-secondary');
+            micBtn.classList.add('bg-danger', 'pulse-animation');
+            inputField.placeholder = "Mendengarkan...";
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            inputField.value = transcript;
+            // Optionally auto-send
+            // sendBtn.click(); 
+        };
+
+        recognition.onerror = (event) => {
+            console.error('Speech recognition error', event.error);
+        };
+
+        recognition.onend = () => {
+            isRecording = false;
+            micBtn.classList.remove('bg-danger', 'pulse-animation');
+            micBtn.classList.add('bg-secondary');
+            inputField.placeholder = "Tulis gejala atau keluhan...";
+        };
+    } else if (micBtn) {
+        micBtn.style.display = 'none'; // Hide if not supported
+    }
 }
 
 // Run on DOM ready

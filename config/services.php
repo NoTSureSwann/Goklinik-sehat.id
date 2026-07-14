@@ -47,4 +47,10 @@ return [
         'groq_model' => env('GROQ_MODEL', 'llama-3.3-70b-versatile'),
     ],
 
+    'satusehat' => [
+        'base_url' => env('SATUSEHAT_BASE_URL', 'https://api-satusehat.kemkes.go.id/oauth2/v1'),
+        'client_id' => env('SATUSEHAT_CLIENT_ID'),
+        'client_secret' => env('SATUSEHAT_CLIENT_SECRET'),
+    ],
+
 ];

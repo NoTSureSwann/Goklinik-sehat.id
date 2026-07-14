@@ -25,7 +25,9 @@ class MedicalAuditMiddleware
         $sensitiveRoutes = [
             'dokter.pasien.riwayat',
             'pasien.jurnal.download',
-            'telemedicine.room',
+            'pasien.jurnal.export',
+            'pasien.kunjungan.telemedisin',
+            'dokter.kunjungan.telemedisin',
         ];
 
         if ($routeName && in_array($routeName, $sensitiveRoutes) && Auth::check()) {

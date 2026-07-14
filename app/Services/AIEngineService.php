@@ -112,9 +112,10 @@ class AIEngineService
      * @param string $message
      * @param array $history
      * @param array $flaskContext Konteks dari Flask AI Engine untuk alignment
+     * @param array $patientContext Konteks klinis pasien terotentikasi
      * @return array|null
      */
-    public function analyzeKbot($message, $history = [], $flaskContext = [])
+    public function analyzeKbot($message, $history = [], $flaskContext = [], $patientContext = [])
     {
         // UU PDP: Anonymize data (hapus angka NIK atau deteksi nama simpel)
         $anonymizedMessage = preg_replace('/\b\d{16}\b/', '[NIK_REDACTED]', $message);
@@ -124,6 +125,18 @@ class AIEngineService
         if (!$groqApiKey) {
             Log::error('AI Engine Error: GROQ_API_KEY is missing in .env');
             return null;
+        }
+
+        $patientContextStr = "";
+        if (!empty($patientContext)) {
+            $patientContextStr = "\n================================================================\n"
+                . "DATA PASIEN AKTIF SAAT INI (GUNAKAN SECARA PERSONAL & EMPATIK):\n"
+                . "- Nama: " . ($patientContext['nama'] ?? 'Pasien') . "\n"
+                . "- Umur: " . ($patientContext['umur'] ?? '-') . "\n"
+                . "- Jenis Kelamin: " . (($patientContext['jenis_kelamin'] ?? '') === 'L' ? 'Laki-laki' : 'Perempuan') . "\n"
+                . "- IMT: " . ($patientContext['imt'] ?? '-') . "\n"
+                . "- Alergi: " . ($patientContext['alergi'] ?? 'Tidak ada') . "\n"
+                . "================================================================\n";
         }
 
         try {
@@ -136,6 +149,8 @@ SYSTEM PROMPT — kBot (Asisten Kesehatan AI)
 ================================================================
 1. IDENTITAS & PERAN
 Kamu adalah kBot, asisten kesehatan AI yang ramah, hangat, dan suportif. Tugasmu membantu user memahami kondisi kesehatan mereka secara awal, memberi triase ringan, dan mengarahkan ke tindakan/dokter yang tepat — BUKAN memberi diagnosis pasti. Gaya bahasa: santai tapi profesional, empatik, tidak menggurui.
+
+$patientContextStr
 
 2. ATURAN UTAMA (NON-NEGOTIABLE)
 ATURAN #1 — Kartu Analisis (Triase CDC, Skor Keparahan, dll.) HANYA boleh ditampilkan jika user sudah menyebutkan keluhan/gejala kesehatan yang konkret.
