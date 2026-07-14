@@ -119,65 +119,9 @@
                 <i class="fa-solid fa-prescription-bottle-medical"></i>
                 <span>{{ __('messages.farmasi') }}</span>
             </button>
-            <button type="button" class="role-tab-btn" :class="activeRole === 'admin' ? 'active' : ''" @click="activeRole = 'admin'">
-                <i class="fa-solid fa-user-gear"></i>
-                <span>{{ __('messages.admin') }}</span>
-            </button>
         </div>
 
-        <!-- DUMMY LOGIN CREDENTIALS -->
-        <div class="alert py-2 px-3 small mb-4" style="background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px;">
-            <div class="d-flex align-items-center mb-2 justify-content-between">
-                <div>
-                    <i class="fa-solid fa-laptop-code text-primary me-2"></i>
-                    <strong class="text-dark">{{ __('messages.kredensial_prototipe') }}</strong>
-                </div>
-            </div>
-            <div x-show="activeRole === 'pasien'">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        Email: <code>pasien@metopen.local</code> <br> 
-                        Password: <code>password123</code>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-primary" @click="document.getElementById('email').value='pasien@metopen.local'; document.getElementById('password').value='password123';">
-                        <i class="fa-solid fa-bolt"></i> Isi Cepat
-                    </button>
-                </div>
-            </div>
-            <div x-show="activeRole === 'dokter'" style="display: none;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        Email: <code>dokter@metopen.local</code> <br> 
-                        Password: <code>password123</code>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-primary" @click="document.getElementById('email').value='dokter@metopen.local'; document.getElementById('password').value='password123';">
-                        <i class="fa-solid fa-bolt"></i> Isi Cepat
-                    </button>
-                </div>
-            </div>
-            <div x-show="activeRole === 'farmasi'" style="display: none;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        Email: <code>farmasi@metopen.local</code> <br> 
-                        Password: <code>password123</code>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-primary" @click="document.getElementById('email').value='farmasi@metopen.local'; document.getElementById('password').value='password123';">
-                        <i class="fa-solid fa-bolt"></i> Isi Cepat
-                    </button>
-                </div>
-            </div>
-            <div x-show="activeRole === 'admin'" style="display: none;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        Email: <code>admin@metopen.local</code> <br> 
-                        Password: <code>password123</code>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-primary" @click="document.getElementById('email').value='admin@metopen.local'; document.getElementById('password').value='password123';">
-                        <i class="fa-solid fa-bolt"></i> Isi Cepat
-                    </button>
-                </div>
-            </div>
-        </div>
+
 
         <!-- LOGIN FORM -->
         <form action="{{ route('login.submit') }}" method="POST">
